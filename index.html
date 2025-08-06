@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Conversor de Unidades SI</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 600px;
+      margin: 30px auto;
+      padding: 20px;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+    }
+    label, select, input {
+      display: block;
+      width: 100%;
+      margin-bottom: 15px;
+    }
+    h1 {
+      text-align: center;
+    }
+    .result {
+      font-weight: bold;
+      font-size: 1.2em;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <h1>Conversor de Unidades SI</h1>
+  <label for="category">Categoría:</label>
+  <select id="category"></select>
+
+  <label for="from">De:</label>
+  <select id="from"></select>
+
+  <label for="to">A:</label>
+  <select id="to"></select>
+
+  <label for="value">Valor:</label>
+  <input type="number" id="value" value="0" />
+
+  <div class="result" id="result">Resultado: 0</div>
+
+  <script>
+    const units = {
+      Masa: { Ton: 1e6, Kg: 1000, g: 1, mg: 1e-3, ug: 1e-6 },
+      Volumen: { Gal: 3785.41, m3: 1e6, L: 1000, mL: 1, uL: 0.001 },
+      Distancia: { Yarda: 0.9144, pulgada: 0.0254, m: 1, cm: 0.01, km: 1000, mm: 0.001 },
+      Densidad: { "Kg/m3": 1, "g/mL": 1000, "Kg/L": 1000, "g/L": 1 },
+      Presión: { mmHg: 133.322, Atm: 101325, Pa: 1, psi: 6894.76, Torr: 133.322 },
+      Tiempo: { s: 1, min: 60, hora: 3600 },
+      Fuerza: { Newton: 1, Kilonewton: 1000, Micronewton: 1e-6, Dina: 1e-5, Kilogramo: 9.80665, fuerza: 1 },
+      Energía: { KJ: 1000, Kcal: 4184 },
+    };
+
+    const categoryEl = document.getElementById('category');
+    const fromEl = document.getElementById('from');
+    const toEl = document.getElementById('to');
+    const valueEl = document.getElementById('value');
+    const resultEl = document.getElementById('result');
+
+    function populateUnits(cat) {
+      fromEl.innerHTML = '';
+      toEl.innerHTML = '';
+      Object.keys(units[cat]).forEach(unit => {
+        fromEl.innerHTML += `<option value="${unit}">${unit}</option>`;
+        toEl.innerHTML += `<option value="${unit}">${unit}</option>`;
+      });
+    }
+
+    function convert() {
+      const cat = categoryEl.value;
+      const from = fromEl.value;
+      const to = toEl.value;
+      const val = parseFloat(valueEl.value);
+      if (isNaN(val)) return;
+      const base = val * units[cat][from];
+      const result = base / units[cat][to];
+      resultEl.textContent = `Resultado: ${result} ${to}`;
+    }
+
+    categoryEl.addEventListener('change', () => {
+      populateUnits(categoryEl.value);
+      convert();
+    });
+    fromEl.addEventListener('change', convert);
+    toEl.addEventListener('change', convert);
+    valueEl.addEventListener('input', convert);
+
+    Object.keys(units).forEach(cat => {
+      categoryEl.innerHTML += `<option value="${cat}">${cat}</option>`;
+    });
+
+    categoryEl.value = 'Masa';
+    populateUnits('Masa');
+    convert();
+  </script>
+</body>
+</html>
